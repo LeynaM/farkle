@@ -1,18 +1,32 @@
 from typing import Protocol
 
+from rooms.models import Room
 
-class Repository[T](Protocol):
+
+class Item[K](Protocol):
+    id: K
+
+
+class Repository[T: Item[K], K](Protocol):
     def add(self, item: T) -> None: ...
 
-    def get(self) -> T | None: ...
+    def get(self) -> list[T] | None: ...
+
+    def get_by_id(self, item_id: K) -> T: ...
 
 
-class InMemoryRepository[T]:
+class InMemoryRepository[T: Item[K], K]:
     def __init__(self) -> None:
-        self.items: list[T] = []
+        self.items: dict[T[id], T] = {}
 
     def add(self, item: T) -> None:
-        self.items.append(item)
+        self.items[item.id] = item
 
     def get(self) -> list[T]:
-        return self.items
+        return self.items.values()
+
+    def get_by_id(self, item_id: K) -> T:
+        return self.items[item_id]
+
+
+class RoomRepository(InMemoryRepository[Room, str]): ...
