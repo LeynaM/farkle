@@ -1,8 +1,12 @@
 from fastapi import FastAPI, WebSocket
 
+from rooms.router import router as room_router
 from websocket.websocket_manager import WebsocketManager
 
 app = FastAPI()
+
+
+app.include_router(room_router)
 
 manager = WebsocketManager()
 count = 0
