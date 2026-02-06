@@ -25,8 +25,8 @@ class InMemoryRepository[T: Item[K], K]:
     def get(self) -> list[T]:
         return self.items.values()
 
-    def get_by_id(self, item_id: K) -> T:
-        return self.items[item_id]
+    def get_by_id(self, item_id: K) -> T | None:
+        return self.items.get(item_id, None)
 
 
 class RoomRepository(InMemoryRepository[Room, str]): ...
