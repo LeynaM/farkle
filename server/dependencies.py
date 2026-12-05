@@ -1,6 +1,6 @@
-from repository.models import InMemoryRepository, RoomRepository
+from repository.models import RoomRepository
 
-room_repository: RoomRepository = InMemoryRepository()
+room_repository = RoomRepository()
 
 
 def get_room_repository() -> RoomRepository:
