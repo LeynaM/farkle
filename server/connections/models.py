@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from fastapi import WebSocket
+from fastapi import WebSocket, WebSocketDisconnect
 
 
 class ClientConnection:
@@ -11,7 +11,7 @@ class ClientConnection:
 
 class ConnectionManager:
     def __init__(self) -> None:
-        self.active_rooms: dict[int, list[ClientConnection]] = defaultdict(list)
+        self.active_rooms: dict[str, list[ClientConnection]] = defaultdict(list)
 
     async def connect(self, client_id: int, room_id: str, websocket: WebSocket) -> None:
         client_connection = ClientConnection(client_id, websocket)
@@ -29,5 +29,10 @@ class ConnectionManager:
             del self.active_rooms[room_id]
 
     async def broadcast_to_room(self, room_id: str, message: str) -> None:
-        for client_connection in self.active_rooms[room_id]:
-            await client_connection.websocket.send_text(message)
+        # Copy: disconnect() replaces the room's list while we iterate.
+        for client_connection in list(self.active_rooms[room_id]):
+            try:
+                await client_connection.websocket.send_text(message)
+            except WebSocketDisconnect:
+                # One dead client shouldn't stop the others getting the message.
+                self.disconnect(client_connection.id, room_id)
